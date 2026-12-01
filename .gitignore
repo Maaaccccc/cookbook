@@ -1,0 +1,8 @@
+.env
+node_modules/
+dist/
+__pycache__/
+*.db
+uploads/
+backend/
+DEPLOY.md

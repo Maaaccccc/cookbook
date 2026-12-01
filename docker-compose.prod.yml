@@ -1,0 +1,52 @@
+# Backend only, for the home server. The website itself is hosted on GitHub Pages.
+#   docker compose -f docker-compose.prod.yml up -d --build
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cookbook
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: cookbook
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cookbook"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    # No --reload in production
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://cookbook:${POSTGRES_PASSWORD}@db:5432/cookbook
+      UPLOAD_DIR: /data/uploads
+      BASE_PATH: ${BASE_PATH-}  # empty when the cookbook has its own hostname
+      CORS_ORIGINS: ${CORS_ORIGINS:?set CORS_ORIGINS in .env}
+      ENABLE_DOCS: "0"
+    volumes:
+      - uploads:/data/uploads
+    ports:
+      # Bound to localhost: only cloudflared on this machine can reach it, not your LAN
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # The cookbook's own Cloudflare Tunnel. Create the tunnel in the Cloudflare dashboard, copy its
+  # token into TUNNEL_TOKEN in .env, and point its public hostname at http://backend:8000.
+  # This replaces `cloudflared service install`, which only allows one tunnel per machine.
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  uploads:
