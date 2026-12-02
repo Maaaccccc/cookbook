@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, PantryItem, Recipe } from "../api";
+import { useLiveTick } from "../live";
 import { parseLine } from "../cost";
 import { Match, hasAll, matchRecipes, norm } from "../match";
 
@@ -25,10 +26,11 @@ export default function Pantry() {
   const [mode, setMode] = useState<Mode>("any");
   const [added, setAdded] = useState<number | null>(null);
 
+  const live = useLiveTick();
   useEffect(() => {
     api.pantry().then(setPantry);
     api.list().then(setRecipes);
-  }, []);
+  }, [live]);
 
   const results = useMemo(() => matchRecipes(recipes, (pantry ?? []).map((p) => p.name)), [recipes, pantry]);
   if (!pantry) return <p className="msg">Loading…</p>;

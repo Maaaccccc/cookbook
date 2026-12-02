@@ -1,6 +1,7 @@
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api, PriceInput, Recipe } from "../api";
+import { useLiveTick } from "../live";
 import { Hero } from "../Photo";
 import { scaleLine } from "../scale";
 import { copyText } from "../clipboard";
@@ -20,9 +21,16 @@ export default function RecipeView() {
   const [prices, setPrices] = usePrices();
   const [linking, setLinking] = useState<number | null>(null);
 
+  const live = useLiveTick();
+  const shownId = useRef<string | null>(null);
   useEffect(() => {
-    api.get(id!).then((x) => { setR(x); setServings(x.servings); }).catch(() => nav("/"));
-  }, [id]);
+    api.get(id!)
+      .then((x) => {
+        setR(x);
+        if (shownId.current !== id) { setServings(x.servings); shownId.current = id!; } // don't reset the servings you picked on a background refresh
+      })
+      .catch(() => { if (shownId.current !== id) nav("/"); });
+  }, [id, live]);
 
   if (!r) return <p className="msg">Loading…</p>;
   const factor = servings / r.servings;

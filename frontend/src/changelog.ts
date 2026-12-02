@@ -3,6 +3,14 @@ export type Release = { version: string; title: string; items: string[] };
 
 export const RELEASES: Release[] = [
   {
+    version: "0.10.0",
+    title: "Live updates",
+    items: [
+      "New or changed recipes, notes, shopping items, pantry and prices show up on your other open devices within about 10 seconds, with no manual refresh",
+      "Your place is kept: servings you picked and forms you are typing in aren't reset by an update",
+    ],
+  },
+  {
     version: "0.9.0",
     title: "Private access and GitHub hosting",
     items: [

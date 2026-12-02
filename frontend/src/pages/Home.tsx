@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, Recipe } from "../api";
+import { useLiveTick } from "../live";
 import { Thumb } from "../Photo";
 import { Stars, totalTime } from "../ui";
 import { peso, recipeCost } from "../cost";
@@ -10,7 +11,13 @@ export default function Home() {
   const [items, setItems] = useState<Recipe[] | null>(null);
   const [err, setErr] = useState("");
   const [prices] = usePrices();
-  useEffect(() => { api.list().then(setItems).catch((e) => setErr(e.message)); }, []);
+  const live = useLiveTick();
+  const loaded = useRef(false);
+  useEffect(() => {
+    api.list()
+      .then((x) => { loaded.current = true; setItems(x); setErr(""); })
+      .catch((e) => { if (!loaded.current) setErr(e.message); }); // a failed background refresh keeps the list on screen
+  }, [live]);
 
   if (err) return <p className="msg">Couldn’t load your recipes. Check that the backend is running.</p>;
   if (!items) return <p className="msg">Loading…</p>;

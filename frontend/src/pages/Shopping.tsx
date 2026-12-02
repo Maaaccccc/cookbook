@@ -1,9 +1,10 @@
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, PriceInput, Recipe, ShoppingItem } from "../api";
 import { lineCost, peso, prefill } from "../cost";
 import PriceForm from "../PriceForm";
 import { scaleLine } from "../scale";
+import { useLiveTick } from "../live";
 import { usePrices } from "../usePrices";
 
 export default function Shopping() {
@@ -16,10 +17,15 @@ export default function Shopping() {
   const [linking, setLinking] = useState<number | null>(null);
   const [prices, setPrices] = usePrices();
 
+  const live = useLiveTick();
+  const first = useRef(true);
   useEffect(() => {
-    api.shopping().then((x) => { setItems(x); setPicking(x.length === 0); });
+    api.shopping().then((x) => {
+      setItems(x);
+      if (first.current) { setPicking(x.length === 0); first.current = false; }
+    });
     api.list().then(setRecipes);
-  }, []);
+  }, [live]);
 
   if (!items) return <p className="msg">Loading…</p>;
 

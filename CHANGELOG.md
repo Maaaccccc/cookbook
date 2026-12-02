@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0 - Live updates
+- Open devices now pick up changes made elsewhere (new or edited recipes, notes, shopping list, pantry, ingredient prices) within about 10 seconds, and immediately when you switch back to the app or tab
+- Backend: new GET /api/version endpoint backed by a write counter; the app asks it every 10 seconds while visible and reloads data only when the number changes (polling instead of a persistent connection, so it works reliably through Cloudflare Tunnel)
+- Background refreshes are silent: the open recipe keeps your chosen servings, the shopping list keeps its current mode, and a failed refresh keeps the current screen
+- Forms and cook mode are not refreshed, so nothing you are typing is overwritten
+
 ## 0.9.0 - Private access and GitHub hosting
 - The API now requires a paired device. A device pairs once with a short one-time code (10 minutes, single use) and then keeps a long random token in the browser; only a hash of each token is stored on the server
 - New "Pair a new device" button in the side menu shows a code for adding another phone or computer; the server can also print one with `python -m app.pair`, list devices with `--list` and remove them with `--revoke ID`

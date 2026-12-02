@@ -50,6 +50,7 @@ export const api = {
     return (await r.json()).token;
   },
   pairingCode: () => req<{ code: string; expires_in: number }>("/auth/pairing-code", { method: "POST" }),
+  version: () => req<{ v: string }>("/version"),
   list: () => req<Recipe[]>("/recipes"),
   get: (id: number | string) => req<Recipe>(`/recipes/${id}`),
   create: (d: RecipeInput) => req<Recipe>("/recipes", json("POST", d)),
